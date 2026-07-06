@@ -1,0 +1,41 @@
+package br_flow_reg_fwd
+
+file_number 0 "lib/flow/br_flow_reg_fwd.x"
+
+top block br_flow_reg_fwd(clk: clock, rst: bits[1], push_ready: bits[1], push_valid: bits[1], push_data: bits[1], pop_ready: bits[1], pop_valid: bits[1], pop_data: bits[1]) {
+  #![reset(port="rst", asynchronous=false, active_low=false)]
+  reg pop_valid_r(bits[1])
+  reg pop_data_r(bits[1])
+  rst: bits[1] = input_port(name=rst, id=1)
+  push_valid: bits[1] = input_port(name=push_valid, id=2)
+  push_data: bits[1] = input_port(name=push_data, id=3)
+  pop_ready: bits[1] = input_port(name=pop_ready, id=4)
+  pop_valid_r: bits[1] = register_read(register=pop_valid_r, id=5)
+  pop_data_r: bits[1] = register_read(register=pop_data_r, id=6)
+  not.7: bits[1] = not(pop_valid_r, id=7, pos=[(0,9,69)])
+  not.8: bits[1] = not(pop_ready, id=8, pos=[(0,9,3)])
+  nor.9: bits[1] = nor(pop_ready, not.7, id=9, pos=[(0,9,69)])
+  nand.10: bits[1] = nand(not.8, pop_valid_r, id=10, pos=[(0,9,3)])
+  not.11: bits[1] = not(push_valid, id=11, pos=[(0,9,209)])
+  or.12: bits[1] = or(push_valid, nor.9, id=12, pos=[(0,9,55)])
+  literal.13: bits[1] = literal(value=0, id=13, pos=[(0,9,105)])
+  and.14: bits[1] = and(nand.10, push_valid, id=14, pos=[(0,9,124)])
+  literal.15: bits[1] = literal(value=1, id=15, pos=[(0,9,99)])
+  nor.16: bits[1] = nor(not.11, pop_ready, not.7, id=16, pos=[(0,9,209)])
+  tuple.17: (bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1]) = tuple(nand.10, pop_valid_r, pop_data_r, or.12, literal.15, literal.13, push_data, and.14, literal.15, nor.16, nor.9, id=17, pos=[(0,9,2)])
+  __xlsynth_not_reset: bits[1] = not(rst, id=18)
+  pop_valid_r_reset_mux: bits[1] = sel(rst, cases=[or.12, literal.13], id=19)
+  pop_valid_r_load_enable: bits[1] = or(rst, literal.15, id=20)
+  pop_valid_r_write: () = register_write(pop_valid_r_reset_mux, register=pop_valid_r, load_enable=pop_valid_r_load_enable, id=21)
+  pop_data_r_write: () = register_write(push_data, register=pop_data_r, load_enable=and.14, id=22)
+  after_all.23: token = after_all(id=23)
+  __xlsynth_assert_0_backpressure_zero_delay_enabled: bits[1] = or(rst, literal.15, id=24)
+  assert.25: token = assert(after_all.23, __xlsynth_assert_0_backpressure_zero_delay_enabled, message="backpressure_zero_delay", label="__xlsynth_assert_0_backpressure_zero_delay", id=25)
+  __xlsynth_cover_0_push_backpressure_enabled: bits[1] = and(__xlsynth_not_reset, nor.16, id=26)
+  cover.27: () = cover(__xlsynth_cover_0_push_backpressure_enabled, label="__xlsynth_cover_0_push_backpressure", id=27)
+  __xlsynth_cover_1_pop_backpressure_enabled: bits[1] = and(__xlsynth_not_reset, nor.9, id=28)
+  cover.29: () = cover(__xlsynth_cover_1_pop_backpressure_enabled, label="__xlsynth_cover_1_pop_backpressure", id=29)
+  push_ready: () = output_port(nand.10, name=push_ready, id=31)
+  pop_valid: () = output_port(pop_valid_r, name=pop_valid, id=32)
+  pop_data: () = output_port(pop_data_r, name=pop_data, id=33)
+}

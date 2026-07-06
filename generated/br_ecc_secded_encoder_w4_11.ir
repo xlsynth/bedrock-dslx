@@ -1,0 +1,50 @@
+package br_ecc_secded_encoder
+
+file_number 0 "dslx_stdlib/std.x"
+file_number 1 "lib/ecc/secded_encoder.x"
+file_number 2 "lib/ecc/br_ecc_secded.x"
+file_number 3 "lib/ecc/br_ecc_secded_encoder.x"
+
+top block br_ecc_secded_encoder(clk: clock, rst: bits[1], data_valid: bits[1], data: bits[4], enc_valid: bits[1], enc_data: bits[4], enc_parity: bits[4], enc_codeword: bits[8]) {
+  #![reset(port="rst", asynchronous=false, active_low=false)]
+  reg input_valid_r(bits[1])
+  reg input_data_r(bits[4])
+  reg output_valid_r(bits[1])
+  reg output_data_r(bits[4])
+  reg output_parity_r(bits[4])
+  reg output_codeword_r(bits[8])
+  rst: bits[1] = input_port(name=rst, id=57283)
+  data_valid: bits[1] = input_port(name=data_valid, id=57284)
+  data: bits[4] = input_port(name=data, id=57285)
+  not.57343: bits[1] = not(data_valid, id=57343)
+  input_valid_r_reset_mux: bits[1] = nor(rst, not.57343, id=57344)
+  input_valid_r: bits[1] = register_read(register=input_valid_r, id=57286)
+  input_data_r: bits[4] = register_read(register=input_data_r, id=57287)
+  bit_slice.57292: bits[1] = bit_slice(input_data_r, start=0, width=1, id=57292, pos=[(1,38,28), (2,47,32), (3,11,37)])
+  bit_slice.57293: bits[1] = bit_slice(input_data_r, start=1, width=1, id=57293, pos=[(1,37,28), (2,47,32), (3,11,37)])
+  bit_slice.57294: bits[1] = bit_slice(input_data_r, start=2, width=1, id=57294, pos=[(1,37,39), (2,47,32), (3,11,37)])
+  bit_slice.57295: bits[1] = bit_slice(input_data_r, start=3, width=1, id=57295, pos=[(1,37,50), (2,47,32), (3,11,37)])
+  parity_3: bits[1] = xor(bit_slice.57292, bit_slice.57293, bit_slice.57294, id=57296, pos=[(1,40,28), (2,47,32), (3,11,37)])
+  parity_2: bits[1] = xor(bit_slice.57292, bit_slice.57293, bit_slice.57295, id=57297, pos=[(1,39,28), (2,47,32), (3,11,37)])
+  parity_1: bits[1] = xor(bit_slice.57292, bit_slice.57294, bit_slice.57295, id=57298, pos=[(1,38,28), (2,47,32), (3,11,37)])
+  parity_0: bits[1] = xor(bit_slice.57293, bit_slice.57294, bit_slice.57295, id=57299, pos=[(1,37,28), (2,47,32), (3,11,37)])
+  parity__1: bits[4] = concat(parity_3, parity_2, parity_1, parity_0, id=57301, pos=[(1,41,13), (2,47,32), (3,11,37)])
+  codeword: bits[8] = concat(parity_3, parity_2, parity_1, parity_0, input_data_r, id=57302, pos=[(1,231,19), (2,47,32), (3,11,37)])
+  input_valid_r_load_enable: bits[1] = literal(value=1, id=57329)
+  input_valid_r_write: () = register_write(input_valid_r_reset_mux, register=input_valid_r, load_enable=input_valid_r_load_enable, id=57308)
+  input_data_r_write: () = register_write(data, register=input_data_r, load_enable=input_valid_r_load_enable, id=57309)
+  not.57345: bits[1] = not(input_valid_r, id=57345)
+  output_valid_r_reset_mux: bits[1] = nor(rst, not.57345, id=57346)
+  output_valid_r_write: () = register_write(output_valid_r_reset_mux, register=output_valid_r, load_enable=input_valid_r_load_enable, id=57312)
+  output_data_r_write: () = register_write(input_data_r, register=output_data_r, load_enable=input_valid_r_load_enable, id=57313)
+  output_parity_r_write: () = register_write(parity__1, register=output_parity_r, load_enable=input_valid_r_load_enable, id=57314)
+  output_codeword_r_write: () = register_write(codeword, register=output_codeword_r, load_enable=input_valid_r_load_enable, id=57315)
+  output_valid_r: bits[1] = register_read(register=output_valid_r, id=57288)
+  output_data_r: bits[4] = register_read(register=output_data_r, id=57289)
+  output_parity_r: bits[4] = register_read(register=output_parity_r, id=57290)
+  output_codeword_r: bits[8] = register_read(register=output_codeword_r, id=57291)
+  enc_valid: () = output_port(output_valid_r, name=enc_valid, id=57318)
+  enc_data: () = output_port(output_data_r, name=enc_data, id=57319)
+  enc_parity: () = output_port(output_parity_r, name=enc_parity, id=57320)
+  enc_codeword: () = output_port(output_codeword_r, name=enc_codeword, id=57321)
+}

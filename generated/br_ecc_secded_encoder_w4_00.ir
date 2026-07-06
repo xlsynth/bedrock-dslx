@@ -1,0 +1,27 @@
+package br_ecc_secded_encoder
+
+file_number 0 "dslx_stdlib/std.x"
+file_number 1 "lib/ecc/secded_encoder.x"
+file_number 2 "lib/ecc/br_ecc_secded.x"
+file_number 3 "lib/ecc/br_ecc_secded_encoder.x"
+
+top block br_ecc_secded_encoder(clk: clock, rst: bits[1], data_valid: bits[1], data: bits[4], enc_valid: bits[1], enc_data: bits[4], enc_parity: bits[4], enc_codeword: bits[8]) {
+  #![reset(port="rst", asynchronous=false, active_low=false)]
+  rst: bits[1] = input_port(name=rst, id=57269)
+  data_valid: bits[1] = input_port(name=data_valid, id=57270)
+  data: bits[4] = input_port(name=data, id=57271)
+  bit_slice.57272: bits[1] = bit_slice(data, start=0, width=1, id=57272, pos=[(1,38,28), (2,47,32), (3,11,37)])
+  bit_slice.57273: bits[1] = bit_slice(data, start=1, width=1, id=57273, pos=[(1,37,28), (2,47,32), (3,11,37)])
+  bit_slice.57274: bits[1] = bit_slice(data, start=2, width=1, id=57274, pos=[(1,37,39), (2,47,32), (3,11,37)])
+  bit_slice.57275: bits[1] = bit_slice(data, start=3, width=1, id=57275, pos=[(1,37,50), (2,47,32), (3,11,37)])
+  parity_3: bits[1] = xor(bit_slice.57272, bit_slice.57273, bit_slice.57274, id=57276, pos=[(1,40,28), (2,47,32), (3,11,37)])
+  parity_2: bits[1] = xor(bit_slice.57272, bit_slice.57273, bit_slice.57275, id=57277, pos=[(1,39,28), (2,47,32), (3,11,37)])
+  parity_1: bits[1] = xor(bit_slice.57272, bit_slice.57274, bit_slice.57275, id=57278, pos=[(1,38,28), (2,47,32), (3,11,37)])
+  parity_0: bits[1] = xor(bit_slice.57273, bit_slice.57274, bit_slice.57275, id=57279, pos=[(1,37,28), (2,47,32), (3,11,37)])
+  parity__1: bits[4] = concat(parity_3, parity_2, parity_1, parity_0, id=57280, pos=[(1,41,13), (2,47,32), (3,11,37)])
+  codeword: bits[8] = concat(parity_3, parity_2, parity_1, parity_0, data, id=57281, pos=[(1,231,19), (2,47,32), (3,11,37)])
+  enc_valid: () = output_port(data_valid, name=enc_valid, id=57286)
+  enc_data: () = output_port(data, name=enc_data, id=57287)
+  enc_parity: () = output_port(parity__1, name=enc_parity, id=57288)
+  enc_codeword: () = output_port(codeword, name=enc_codeword, id=57289)
+}
