@@ -1,0 +1,32 @@
+package br_ecc_secded_encoder
+
+file_number 0 "dslx_stdlib/std.x"
+file_number 1 "lib/ecc/secded_encoder.x"
+file_number 2 "lib/ecc/br_ecc_secded.x"
+file_number 3 "lib/ecc/br_ecc_secded_encoder.x"
+
+top block br_ecc_secded_encoder(clk: clock, rst: bits[1], data_valid: bits[1], data: bits[8], enc_valid: bits[1], enc_data: bits[8], enc_parity: bits[5], enc_codeword: bits[13]) {
+  #![reset(port="rst", asynchronous=false, active_low=false)]
+  rst: bits[1] = input_port(name=rst, id=57269)
+  data_valid: bits[1] = input_port(name=data_valid, id=57270)
+  data: bits[8] = input_port(name=data, id=57271)
+  bit_slice.57272: bits[1] = bit_slice(data, start=2, width=1, id=57272, pos=[(1,45,50), (2,47,32), (3,11,37)])
+  bit_slice.57273: bits[1] = bit_slice(data, start=3, width=1, id=57273, pos=[(1,45,61), (2,47,32), (3,11,37)])
+  bit_slice.57274: bits[1] = bit_slice(data, start=5, width=1, id=57274, pos=[(1,47,61), (2,47,32), (3,11,37)])
+  bit_slice.57275: bits[1] = bit_slice(data, start=6, width=1, id=57275, pos=[(1,46,61), (2,47,32), (3,11,37)])
+  bit_slice.57276: bits[1] = bit_slice(data, start=1, width=1, id=57276, pos=[(1,45,39), (2,47,32), (3,11,37)])
+  bit_slice.57277: bits[1] = bit_slice(data, start=4, width=1, id=57277, pos=[(1,45,72), (2,47,32), (3,11,37)])
+  bit_slice.57278: bits[1] = bit_slice(data, start=7, width=1, id=57278, pos=[(1,46,72), (2,47,32), (3,11,37)])
+  bit_slice.57279: bits[1] = bit_slice(data, start=0, width=1, id=57279, pos=[(1,45,28), (2,47,32), (3,11,37)])
+  parity_4: bits[1] = xor(bit_slice.57272, bit_slice.57273, bit_slice.57274, bit_slice.57275, id=57280, pos=[(1,49,28), (2,47,32), (3,11,37)])
+  parity_3__1: bits[1] = xor(bit_slice.57276, bit_slice.57277, bit_slice.57274, bit_slice.57275, bit_slice.57278, id=57281, pos=[(1,48,28), (2,47,32), (3,11,37)])
+  parity_2__1: bits[1] = xor(bit_slice.57279, bit_slice.57273, bit_slice.57277, bit_slice.57274, bit_slice.57278, id=57282, pos=[(1,47,28), (2,47,32), (3,11,37)])
+  parity_1__1: bits[1] = xor(bit_slice.57279, bit_slice.57276, bit_slice.57272, bit_slice.57275, bit_slice.57278, id=57283, pos=[(1,46,28), (2,47,32), (3,11,37)])
+  parity_0__1: bits[1] = xor(bit_slice.57279, bit_slice.57276, bit_slice.57272, bit_slice.57273, bit_slice.57277, id=57284, pos=[(1,45,28), (2,47,32), (3,11,37)])
+  parity__1: bits[5] = concat(parity_4, parity_3__1, parity_2__1, parity_1__1, parity_0__1, id=57285, pos=[(1,50,13), (2,47,32), (3,11,37)])
+  codeword: bits[13] = concat(parity_4, parity_3__1, parity_2__1, parity_1__1, parity_0__1, data, id=57286, pos=[(1,231,19), (2,47,32), (3,11,37)])
+  enc_valid: () = output_port(data_valid, name=enc_valid, id=57291)
+  enc_data: () = output_port(data, name=enc_data, id=57292)
+  enc_parity: () = output_port(parity__1, name=enc_parity, id=57293)
+  enc_codeword: () = output_port(codeword, name=enc_codeword, id=57294)
+}

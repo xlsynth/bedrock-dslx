@@ -1,0 +1,159 @@
+package br_flow_mux_lru
+
+file_number 0 "lib/arb/lru.x"
+file_number 1 "lib/flow/br_flow_mux_lru.x"
+
+fn __lib_arb_lru__priority__1(state: bits[1] id=1, i: bits[32] id=2, j: bits[32] id=3) -> bits[1] {
+  N: bits[32] = literal(value=1, id=4, pos=[(0,10,12)])
+  umul.5: bits[32] = umul(j, N, id=5, pos=[(0,14,11)])
+  add.6: bits[32] = add(umul.5, i, id=6, pos=[(0,14,11)])
+  dynamic_bit_slice.7: bits[1] = dynamic_bit_slice(state, add.6, width=1, id=7, pos=[(0,14,10)])
+  umul.8: bits[32] = umul(i, N, id=8, pos=[(0,12,10)])
+  ugt.9: bits[1] = ugt(i, j, id=9, pos=[(0,13,12)])
+  literal.10: bits[1] = literal(value=0, id=10, pos=[(0,16,4)])
+  not.11: bits[1] = not(dynamic_bit_slice.7, id=11, pos=[(0,14,4)])
+  add.12: bits[32] = add(umul.8, j, id=12, pos=[(0,12,10)])
+  ult.13: bits[1] = ult(i, j, id=13, pos=[(0,11,5)])
+  sel.14: bits[1] = sel(ugt.9, cases=[literal.10, not.11], id=14, pos=[(0,13,9)])
+  dynamic_bit_slice.15: bits[1] = dynamic_bit_slice(state, add.12, width=1, id=15, pos=[(0,12,9)])
+  ret sel.16: bits[1] = sel(ult.13, cases=[sel.14, dynamic_bit_slice.15], id=16, pos=[(0,11,2)])
+}
+
+fn ______lib_arb_lru__can_grant__1_counted_for_0_body_counted_for_0_body(j: bits[32] id=17, can_i: bits[1] id=18, i: bits[32] id=19, request: bits[1] id=20, state: bits[1] id=21) -> bits[1] {
+  literal.22: bits[32] = literal(value=0, id=22)
+  add.23: bits[32] = add(j, literal.22, id=23)
+  dynamic_bit_slice.24: bits[1] = dynamic_bit_slice(request, add.23, width=1, id=24, pos=[(0,24,26)])
+  not.25: bits[1] = not(dynamic_bit_slice.24, id=25, pos=[(0,24,18)])
+  invoke.26: bits[1] = invoke(state, i, add.23, to_apply=__lib_arb_lru__priority__1, id=26, pos=[(0,24,47)])
+  or.27: bits[1] = or(not.25, invoke.26, id=27, pos=[(0,24,18)])
+  ne.28: bits[1] = ne(i, add.23, id=28, pos=[(0,23,9)])
+  and.29: bits[1] = and(can_i, or.27, id=29, pos=[(0,24,8)])
+  ret sel.30: bits[1] = sel(ne.28, cases=[can_i, and.29], id=30, pos=[(0,23,6)])
+}
+
+fn ____lib_arb_lru__can_grant__1_counted_for_0_body(i: bits[32] id=31, result: bits[1] id=32, request: bits[1] id=33, state: bits[1] id=34) -> bits[1] {
+  literal.35: bits[32] = literal(value=0, id=35)
+  literal.36: bits[1] = literal(value=1, id=36, pos=[(0,29,25)])
+  add.37: bits[32] = add(i, literal.35, id=37)
+  literal.38: bits[1] = literal(value=1, id=38, pos=[(0,28,6)])
+  shll.39: bits[1] = shll(literal.36, add.37, id=39, pos=[(0,29,25)])
+  can_i: bits[1] = counted_for(literal.38, trip_count=1, stride=1, body=______lib_arb_lru__can_grant__1_counted_for_0_body_counted_for_0_body, invariant_args=[add.37, request, state], id=40, pos=[(0,22,16)])
+  or.41: bits[1] = or(result, shll.39, id=41, pos=[(0,29,15)])
+  literal.42: bits[32] = literal(value=1, id=42, pos=[(0,20,17)])
+  ret sel.43: bits[1] = sel(can_i, cases=[result, or.41], id=43, pos=[(0,29,4)])
+}
+
+fn __lib_arb_lru__can_grant__1(request: bits[1] id=44, state: bits[1] id=45) -> bits[1] {
+  literal.46: bits[1] = literal(value=0, id=46, pos=[(0,30,4)])
+  N: bits[32] = literal(value=1, id=47, pos=[(0,20,17)])
+  ret counted_for.48: bits[1] = counted_for(literal.46, trip_count=1, stride=1, body=____lib_arb_lru__can_grant__1_counted_for_0_body, invariant_args=[request, state], id=48, pos=[(0,21,2)])
+}
+
+fn ____br_flow_mux_lru__mux_onehot__1_1_counted_for_0_body(i: bits[32] id=49, result: bits[1] id=50, data: bits[1][1] id=51, select: bits[1] id=52) -> bits[1] {
+  literal.53: bits[32] = literal(value=0, id=53)
+  add.54: bits[32] = add(i, literal.53, id=54)
+  array_index.55: bits[1] = array_index(data, indices=[add.54], id=55, pos=[(1,6,38)])
+  dynamic_bit_slice.56: bits[1] = dynamic_bit_slice(select, add.54, width=1, id=56, pos=[(1,6,13)])
+  or.57: bits[1] = or(result, array_index.55, id=57, pos=[(1,6,25)])
+  ret sel.58: bits[1] = sel(dynamic_bit_slice.56, cases=[result, or.57], id=58, pos=[(1,6,4)])
+}
+
+fn __br_flow_mux_lru__mux_onehot__1_1(select: bits[1] id=59, data: bits[1][1] id=60) -> bits[1] {
+  literal.61: bits[1] = literal(value=0, id=61, pos=[(1,7,4)])
+  N: bits[32] = literal(value=1, id=62, pos=[(1,4,14)])
+  W: bits[32] = literal(value=1, id=63, pos=[(1,4,22)])
+  ret counted_for.64: bits[1] = counted_for(literal.61, trip_count=1, stride=1, body=____br_flow_mux_lru__mux_onehot__1_1_counted_for_0_body, invariant_args=[data, select], id=64, pos=[(1,5,2)])
+}
+
+fn ______lib_arb_lru__next_state__1_counted_for_0_body_counted_for_0_body(j: bits[32] id=65, next_state: bits[1] id=66, grant: bits[1] id=67, i: bits[32] id=68, state: bits[1] id=69) -> bits[1] {
+  literal.70: bits[32] = literal(value=1, id=70, pos=[(0,33,18)])
+  literal.71: bits[32] = literal(value=0, id=71)
+  umul.72: bits[32] = umul(i, literal.70, id=72, pos=[(0,37,121)])
+  add.73: bits[32] = add(j, literal.71, id=73)
+  add.74: bits[32] = add(umul.72, add.73, id=74, pos=[(0,37,121)])
+  dynamic_bit_slice.75: bits[1] = dynamic_bit_slice(grant, add.73, width=1, id=75, pos=[(0,37,89)])
+  dynamic_bit_slice.76: bits[1] = dynamic_bit_slice(state, add.74, width=1, id=76, pos=[(0,37,120)])
+  literal.77: bits[1] = literal(value=1, id=77, pos=[(0,37,101)])
+  umul.78: bits[32] = umul(i, literal.70, id=78, pos=[(0,37,37)])
+  dynamic_bit_slice.79: bits[1] = dynamic_bit_slice(grant, i, width=1, id=79, pos=[(0,37,56)])
+  sel.80: bits[1] = sel(dynamic_bit_slice.75, cases=[dynamic_bit_slice.76, literal.77], id=80, pos=[(0,37,81)])
+  literal.81: bits[1] = literal(value=0, id=81, pos=[(0,37,68)])
+  add.82: bits[32] = add(umul.78, add.73, id=82, pos=[(0,37,37)])
+  sel.83: bits[1] = sel(dynamic_bit_slice.79, cases=[sel.80, literal.81], id=83, pos=[(0,37,48)])
+  ult.84: bits[1] = ult(i, add.73, id=84, pos=[(0,36,9)])
+  bit_slice_update.85: bits[1] = bit_slice_update(next_state, add.82, sel.83, id=85, pos=[(0,37,24)])
+  ret sel.86: bits[1] = sel(ult.84, cases=[next_state, bit_slice_update.85], id=86, pos=[(0,36,6)])
+}
+
+fn ____lib_arb_lru__next_state__1_counted_for_0_body(i: bits[32] id=87, next_state: bits[1] id=88, grant: bits[1] id=89, state: bits[1] id=90) -> bits[1] {
+  literal.91: bits[32] = literal(value=0, id=91)
+  add.92: bits[32] = add(i, literal.91, id=92)
+  literal.93: bits[32] = literal(value=1, id=93, pos=[(0,33,18)])
+  ret counted_for.94: bits[1] = counted_for(next_state, trip_count=1, stride=1, body=______lib_arb_lru__next_state__1_counted_for_0_body_counted_for_0_body, invariant_args=[grant, add.92, state], id=94, pos=[(0,35,4)])
+}
+
+fn __lib_arb_lru__next_state__1(state: bits[1] id=95, grant: bits[1] id=96) -> bits[1] {
+  literal.97: bits[1] = literal(value=0, id=97, pos=[(0,42,4)])
+  N: bits[32] = literal(value=1, id=98, pos=[(0,33,18)])
+  ret counted_for.99: bits[1] = counted_for(literal.97, trip_count=1, stride=1, body=____lib_arb_lru__next_state__1_counted_for_0_body, invariant_args=[grant, state], id=99, pos=[(0,34,2)])
+}
+
+fn ______lib_arb_lru__initial_state__1_counted_for_0_body_counted_for_0_body(j: bits[32] id=100, state: bits[1] id=101, i: bits[32] id=102) -> bits[1] {
+  literal.103: bits[32] = literal(value=1, id=103, pos=[(0,2,21)])
+  literal.104: bits[32] = literal(value=0, id=104)
+  umul.105: bits[32] = umul(i, literal.103, id=105, pos=[(0,5,44)])
+  add.106: bits[32] = add(j, literal.104, id=106)
+  literal.107: bits[1] = literal(value=1, id=107, pos=[(0,5,26)])
+  add.108: bits[32] = add(umul.105, add.106, id=108, pos=[(0,5,44)])
+  shll.109: bits[1] = shll(literal.107, add.108, id=109, pos=[(0,5,26)])
+  ult.110: bits[1] = ult(i, add.106, id=110, pos=[(0,5,9)])
+  or.111: bits[1] = or(state, shll.109, id=111, pos=[(0,5,17)])
+  ret sel.112: bits[1] = sel(ult.110, cases=[state, or.111], id=112, pos=[(0,5,6)])
+}
+
+fn ____lib_arb_lru__initial_state__1_counted_for_0_body(i: bits[32] id=113, state: bits[1] id=114) -> bits[1] {
+  literal.115: bits[32] = literal(value=0, id=115)
+  add.116: bits[32] = add(i, literal.115, id=116)
+  literal.117: bits[32] = literal(value=1, id=117, pos=[(0,2,21)])
+  ret counted_for.118: bits[1] = counted_for(state, trip_count=1, stride=1, body=______lib_arb_lru__initial_state__1_counted_for_0_body_counted_for_0_body, invariant_args=[add.116], id=118, pos=[(0,4,4)])
+}
+
+fn __lib_arb_lru__initial_state__1(_request: bits[1] id=119) -> bits[1] {
+  literal.120: bits[1] = literal(value=0, id=120, pos=[(0,7,4)])
+  N: bits[32] = literal(value=1, id=121, pos=[(0,2,21)])
+  ret counted_for.122: bits[1] = counted_for(literal.120, trip_count=1, stride=1, body=____lib_arb_lru__initial_state__1_counted_for_0_body, id=122, pos=[(0,3,2)])
+}
+
+top block br_flow_mux_lru(clk: clock, rst: bits[1], push_ready: bits[1], push_valid: bits[1], push_data: bits[1][1], pop_ready: bits[1], pop_valid_unstable: bits[1], pop_data_unstable: bits[1]) {
+  #![reset(port="rst", asynchronous=false, active_low=false)]
+  reg state(bits[1])
+  rst: bits[1] = input_port(name=rst, id=123)
+  push_valid: bits[1] = input_port(name=push_valid, id=124)
+  push_data: bits[1][1] = input_port(name=push_data, id=125)
+  pop_ready: bits[1] = input_port(name=pop_ready, id=126)
+  state: bits[1] = register_read(register=state, id=127)
+  literal.128: bits[1] = literal(value=0, id=128, pos=[(1,5,2), (1,17,29)])
+  array_index.129: bits[1] = array_index(push_data, indices=[literal.128], assumed_in_bounds=true, id=129, pos=[(1,6,38), (1,5,2), (1,17,29)])
+  not.130: bits[1] = not(push_valid, id=130, pos=[(1,18,345)])
+  pop_data_c: bits[1] = and(push_valid, array_index.129, id=131, pos=[(1,6,4), (1,5,2), (1,17,29)])
+  and.132: bits[1] = and(pop_ready, push_valid, id=132, pos=[(1,18,84)])
+  literal.133: bits[1] = literal(value=1, id=133, pos=[(1,18,276)])
+  nor.134: bits[1] = nor(not.130, pop_ready, id=134, pos=[(1,18,345)])
+  tuple.135: (bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1], bits[1]) = tuple(pop_ready, push_valid, pop_data_c, literal.128, and.132, literal.128, literal.133, literal.133, literal.133, nor.134, id=135, pos=[(1,18,2)])
+  __xlsynth_not_reset: bits[1] = not(rst, id=136)
+  state_reset_mux: bits[1] = sel(rst, cases=[literal.128, literal.128], id=137)
+  state_load_enable: bits[1] = or(rst, and.132, id=138)
+  state_write: () = register_write(state_reset_mux, register=state, load_enable=state_load_enable, id=139)
+  after_all.140: token = after_all(id=140)
+  __xlsynth_assert_0_grant_onehot0_enabled: bits[1] = or(rst, literal.133, id=141)
+  assert.142: token = assert(after_all.140, __xlsynth_assert_0_grant_onehot0_enabled, message="grant_onehot0", label="__xlsynth_assert_0_grant_onehot0", id=142)
+  __xlsynth_assert_1_request_implies_grant_enabled: bits[1] = or(rst, literal.133, id=143)
+  assert.144: token = assert(assert.142, __xlsynth_assert_1_request_implies_grant_enabled, message="request_implies_grant", label="__xlsynth_assert_1_request_implies_grant", id=144)
+  __xlsynth_assert_2_ready_requires_pop_ready_enabled: bits[1] = or(rst, literal.133, id=145)
+  assert.146: token = assert(assert.144, __xlsynth_assert_2_ready_requires_pop_ready_enabled, message="ready_requires_pop_ready", label="__xlsynth_assert_2_ready_requires_pop_ready", id=146)
+  __xlsynth_cover_0_pop_backpressure_enabled: bits[1] = and(__xlsynth_not_reset, nor.134, id=147)
+  cover.148: () = cover(__xlsynth_cover_0_pop_backpressure_enabled, label="__xlsynth_cover_0_pop_backpressure", id=148)
+  push_ready: () = output_port(pop_ready, name=push_ready, id=150)
+  pop_valid_unstable: () = output_port(push_valid, name=pop_valid_unstable, id=151)
+  pop_data_unstable: () = output_port(pop_data_c, name=pop_data_unstable, id=152)
+}
